@@ -1,0 +1,49 @@
+{
+  "apiVersion": 1,
+  "id": "neon-pulse",
+  "name": "脉冲流光",
+  "version": "1.0.0",
+  "author": "yuxueyin",
+  "description": "逐字高亮与音频低频脉冲光晕（HTML + CSS + JS 范例）",
+  "entry": "index.html",
+  "capabilities": {
+    "audioSpectrum": true,
+    "albumCover": true,
+    "transparentBackdrop": true,
+    "inlineSubtitles": false
+  },
+  "settings": [
+    {
+      "key": "accent",
+      "type": "color",
+      "label": "高亮主色",
+      "default": "#7DD3FC"
+    },
+    {
+      "key": "glow",
+      "type": "slider",
+      "label": "脉冲光晕",
+      "min": 0,
+      "max": 100,
+      "default": 65,
+      "unit": "%"
+    },
+    {
+      "key": "align",
+      "type": "choice",
+      "label": "对齐方式",
+      "default": "center",
+      "options": [
+        { "value": "center", "label": "居中" },
+        { "value": "left", "label": "左对齐" }
+      ]
+    },
+    {
+      "key": "showCover",
+      "type": "toggle",
+      "label": "显示迷你封面",
+      "summary": "在歌词上方展示当前曲目圆角封面",
+      "default": true
+    }
+  ]
+}

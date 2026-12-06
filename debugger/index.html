@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Offscript 沉浸式歌词插件本地调试器</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --border: #262b38;
+      --text: #eef1f7;
+      --muted: #939bb0;
+      --accent: #6b80bc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 15px; margin: 0 12px 0 0; font-weight: 600; }
+    select, button, label.btn, input[type="text"] {
+      background: #212636;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover, label.btn:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .stage-col {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .phone-frame {
+      position: relative;
+      width: 420px;
+      max-width: 100%;
+      aspect-ratio: 1.52 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 25% 20%, #2a3b5c 0%, #151926 55%, #0c0e14 100%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      transition: width 0.2s, aspect-ratio 0.2s;
+    }
+    .phone-frame.portrait {
+      width: 340px;
+      aspect-ratio: 9 / 16;
+    }
+    .phone-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      display: block;
+    }
+    .transport {
+      width: 420px;
+      max-width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row input[type="range"] { flex: 1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+    aside {
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #131620;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .setting-item { display: flex; flex-direction: column; gap: 6px; }
+    .setting-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .reset-btn { padding: 2px 7px; font-size: 11px; }
+    .status-ok { color: #4ade80; }
+    .status-err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Offscript 插件调试器</h1>
+    <select id="exampleSelect">
+      <option value="../examples/neon-pulse">示例 1：脉冲流光 (HTML/CSS/JS)</option>
+      <option value="../examples/canvas-wave">示例 2：声波逐字 (Canvas 2D)</option>
+    </select>
+    <button id="loadExampleBtn" class="primary">加载示例</button>
+    <label class="btn">
+      加载本地插件目录
+      <input id="dirInput" type="file" webkitdirectory multiple hidden />
+    </label>
+    <button id="ratioBtn">切换竖屏/卡片比例</button>
+  </header>
+
+  <main>
+    <section class="stage-col">
+      <div id="frameBox" class="phone-frame">
+        <iframe id="stageFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+      </div>
+      <div class="transport">
+        <div class="row">
+          <button id="playBtn" class="primary">暂停</button>
+          <input id="seekBar" type="range" min="0" max="12" step="0.05" value="0" />
+          <span id="timeText" class="mono">00:00 / 00:12</span>
+        </div>
+        <div class="row">
+          <label class="mono"><input id="audioToggle" type="checkbox" checked /> 模拟 30Hz 音频频谱</label>
+          <span id="stateBadge" class="mono" style="margin-left:auto">等待加载…</span>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>插件信息（manifest.json）</h2>
+        <div id="metaBox" class="mono">尚未加载插件</div>
+      </div>
+      <div class="card">
+        <h2>宿主外观参数</h2>
+        <div class="setting-item">
+          <div class="setting-head"><span>字号缩放</span><span id="fontScaleVal" class="mono">100%</span></div>
+          <input id="fontScale" type="range" min="65" max="145" value="100" />
+        </div>
+      </div>
+      <div class="card">
+        <h2>声明式自定义参数（settings）</h2>
+        <div id="settingsBox" class="mono">无自定义参数</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const frame = document.getElementById('stageFrame');
+    const frameBox = document.getElementById('frameBox');
+    const exampleSelect = document.getElementById('exampleSelect');
+    const dirInput = document.getElementById('dirInput');
+    const playBtn = document.getElementById('playBtn');
+    const seekBar = document.getElementById('seekBar');
+    const timeText = document.getElementById('timeText');
+    const audioToggle = document.getElementById('audioToggle');
+    const stateBadge = document.getElementById('stateBadge');
+    const metaBox = document.getElementById('metaBox');
+    const settingsBox = document.getElementById('settingsBox');
+    const fontScaleInput = document.getElementById('fontScale');
+    const fontScaleVal = document.getElementById('fontScaleVal');
+
+    // 内置示例专辑封面（SVG Data URL）
+    const SAMPLE_COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/>
+        </linearGradient></defs>
+        <rect width="256" height="256" rx="36" fill="url(#g)"/>
+        <circle cx="128" cy="128" r="54" fill="rgba(255,255,255,0.22)"/>
+        <circle cx="128" cy="128" r="18" fill="#0f172a"/>
+      </svg>`
+    );
+
+    const SAMPLE_TRACK = {
+      seed: 'offscript-debugger',
+      title: '夜空中最亮的星',
+      artist: 'Offscript Demo',
+      album: 'Plugin SDK',
+      preview: true,
+      lines: [
+        buildLine('夜空还留着一点光', 0.2, 2.8, 'A trace of light remains in the night sky', null),
+        buildLine('昨日の空を 覚えている', 3.1, 5.8, '我仍记得昨天的天空', 'Kinō no sora o oboete iru'),
+        buildLine('循着星光 向远处去', 6.1, 8.8, 'Following the starlight into the distance', null),
+        buildLine('风吹过没有名字的海', 9.1, 11.7, 'The wind blows across the nameless sea', null)
+      ]
+    };
+
+    function buildLine(text, start, end, translation, romanization) {
+      const chars = Array.from(text);
+      const step = (end - start) / chars.length;
+      return {
+        fullText: text,
+        startTime: start,
+        endTime: end,
+        translation,
+        romanization,
+        words: chars.map((ch, i) => ({
+          text: ch,
+          startTime: +(start + i * step).toFixed(3),
+          endTime: +(start + (i + 1) * step).toFixed(3)
+        }))
+      };
+    }
+
+    let manifest = null;
+    let settingValues = {};
+    let revision = 0;
+    let playing = true;
+    let position = 0;
+    let lastTick = performance.now();
+    let blobUrls = [];
+
+    function revokeBlobs() {
+      blobUrls.forEach(u => URL.revokeObjectURL(u));
+      blobUrls = [];
+    }
+
+    function currentLook() {
+      const caps = manifest?.capabilities || {};
+      return {
+        fontScale: Number(fontScaleInput.value) / 100,
+        fontFamily: 'sans-serif',
+        fontWeight: 700,
+        palette: '#FFFFFF',
+        stageCover: caps.albumCover ? SAMPLE_COVER : null,
+        coverColors: ['#2A3B5C', '#7DD3FC', '#111827', '#E5E7EB'],
+        inlineSubtitles: 'none',
+        settings: { ...settingValues }
+      };
+    }
+
+    function currentClock() {
+      return { position, speed: playing ? 1 : 0, duration: 12, animate: playing };
+    }
+
+    function pushApply(full) {
+      const api = frame.contentWindow?.OffscriptStage;
+      if (!api) return;
+      revision++;
+      api.apply(full ? SAMPLE_TRACK : null, currentLook(), currentClock(), revision);
+    }
+
+    function pushClock() {
+      frame.contentWindow?.OffscriptStage?.setClock(currentClock());
+    }
+
+    function renderSettingsPanel() {
+      settingsBox.innerHTML = '';
+      const defs = manifest?.settings || [];
+      if (!defs.length) {
+        settingsBox.textContent = '该插件未声明自定义参数';
+        return;
+      }
+      for (const def of defs) {
+        const wrap = document.createElement('div');
+        wrap.className = 'setting-item';
+        const head = document.createElement('div');
+        head.className = 'setting-head';
+        const title = document.createElement('span');
+        title.textContent = def.label;
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.gap = '6px';
+        right.style.alignItems = 'center';
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'mono';
+        const resetBtn = document.createElement('button');
+        resetBtn.className = 'reset-btn';
+        resetBtn.textContent = '重置';
+
+        const syncReset = () => {
+          resetBtn.style.display = settingValues[def.key] === def.default ? 'none' : 'inline-block';
+          valSpan.textContent = def.type === 'slider' ? `${settingValues[def.key]}${def.unit || ''}` : String(settingValues[def.key]);
+        };
+
+        right.append(valSpan, resetBtn);
+        head.append(title, right);
+        wrap.append(head);
+
+        let control;
+        if (def.type === 'slider') {
+          control = document.createElement('input');
+          control.type = 'range';
+          control.min = def.min;
+          control.max = def.max;
+          control.value = settingValues[def.key];
+          control.oninput = () => {
+            settingValues[def.key] = Number(control.value);
+            syncReset();
+            pushApply(false);
+          };
+          resetBtn.onclick = () => {
+            settingValues[def.key] = def.default;
+            control.value = def.default;
+            syncReset();
+            pushApply(false);
+          };
+        } else if (def.type === 'color') {
+          control = document.createElement('input');
+          control.type = 'text';
+          control.value = settingValues[def.key];
+          control.onchange = () => {
+            settingValues[def.key] = control.value.trim();
+            syncReset();
+            pushApply(false);
+          };
+          resetBtn.onclick = () => {
+            settingValues[def.key] = def.default;
+            control.value = def.default;
+            syncReset();
+            pushApply(false);
+          };
+        } else if (def.type === 'choice') {
+          control = document.createElement('select');
+          for (const opt of def.options || []) {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = opt.label;
+            control.append(o);
+          }
+          control.value = settingValues[def.key];
+          control.onchange = () => {
+            settingValues[def.key] = control.value;
+            syncReset();
+            pushApply(false);
+          };
+          resetBtn.onclick = () => {
+            settingValues[def.key] = def.default;
+            control.value = def.default;
+            syncReset();
+            pushApply(false);
+          };
+        } else if (def.type === 'toggle') {
+          control = document.createElement('input');
+          control.type = 'checkbox';
+          control.checked = Boolean(settingValues[def.key]);
+          control.onchange = () => {
+            settingValues[def.key] = control.checked;
+            syncReset();
+            pushApply(false);
+          };
+          resetBtn.onclick = () => {
+            settingValues[def.key] = def.default;
+            control.checked = Boolean(def.default);
+            syncReset();
+            pushApply(false);
+          };
+        }
+
+        syncReset();
+        if (control) wrap.append(control);
+        settingsBox.append(wrap);
+      }
+    }
+
+    function applyManifest(nextManifest) {
+      manifest = nextManifest;
+      settingValues = {};
+      for (const def of manifest.settings || []) {
+        settingValues[def.key] = def.default;
+      }
+      metaBox.textContent = `${manifest.name} (${manifest.id})\nv${manifest.version} · by ${manifest.author}\n${manifest.description || ''}`;
+      renderSettingsPanel();
+    }
+
+    async function loadExample(basePath) {
+      revokeBlobs();
+      stateBadge.textContent = '正在加载示例…';
+      try {
+        const res = await fetch(`${basePath}/manifest.json`);
+        if (!res.ok) throw new Error('无法读取 manifest.json（如使用 file:// 打开，请先运行本地静态服务器）');
+        const nextManifest = await res.json();
+        applyManifest(nextManifest);
+        frame.onload = () => pushApply(true);
+        frame.src = `${basePath}/${nextManifest.entry || 'index.html'}`;
+      } catch (err) {
+        stateBadge.innerHTML = `<span class="status-err">${err.message}</span>`;
+      }
+    }
+
+    async function loadLocalDirectory(fileList) {
+      revokeBlobs();
+      const files = Array.from(fileList);
+      const map = new Map();
+      for (const f of files) {
+        const rel = f.webkitRelativePath.split('/').slice(1).join('/');
+        map.set(rel, f);
+      }
+      const mf = map.get('manifest.json');
+      if (!mf) {
+        stateBadge.innerHTML = '<span class="status-err">所选目录根目录未找到 manifest.json</span>';
+        return;
+      }
+      const nextManifest = JSON.parse(await mf.text());
+      applyManifest(nextManifest);
+      const entryName = nextManifest.entry || 'index.html';
+      const entryFile = map.get(entryName);
+      if (!entryFile) {
+        stateBadge.innerHTML = `<span class="status-err">未找到入口文件 ${entryName}</span>`;
+        return;
+      }
+      // 将同目录资源替换为 Blob URL 便于本地无服务器预览
+      let html = await entryFile.text();
+      for (const [rel, f] of map.entries()) {
+        if (rel === entryName || rel === 'manifest.json') continue;
+        const url = URL.createObjectURL(f);
+        blobUrls.push(url);
+        html = html.split(`"${rel}"`).join(`"${url}"`).split(`'${rel}'`).join(`'${url}'`);
+      }
+      const htmlUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      blobUrls.push(htmlUrl);
+      frame.onload = () => pushApply(true);
+      frame.src = htmlUrl;
+    }
+
+    document.getElementById('loadExampleBtn').onclick = () => loadExample(exampleSelect.value);
+    dirInput.onchange = () => { if (dirInput.files?.length) loadLocalDirectory(dirInput.files); };
+    document.getElementById('ratioBtn').onclick = () => frameBox.classList.toggle('portrait');
+
+    playBtn.onclick = () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '暂停' : '播放';
+      lastTick = performance.now();
+      pushClock();
+    };
+
+    seekBar.oninput = () => {
+      position = Number(seekBar.value);
+      lastTick = performance.now();
+      pushClock();
+    };
+
+    fontScaleInput.oninput = () => {
+      fontScaleVal.textContent = `${fontScaleInput.value}%`;
+      pushApply(false);
+    };
+
+    // 主循环：推进演示时间、推送 30Hz 模拟频谱、轮询 state()
+    setInterval(() => {
+      const now = performance.now();
+      if (playing) {
+        position += (now - lastTick) / 1000;
+        if (position >= 12) {
+          position = 0;
+          pushClock();
+        }
+        seekBar.value = position.toFixed(2);
+      }
+      lastTick = now;
+      const fmt = s => `00:${String(Math.floor(s)).padStart(2, '0')}`;
+      timeText.textContent = `${fmt(position)} / 00:12`;
+
+      const api = frame.contentWindow?.OffscriptStage;
+      if (api) {
+        if (audioToggle.checked && playing && manifest?.capabilities?.audioSpectrum) {
+          const t = now * 0.004;
+          const bass = Math.max(0, Math.sin(t * 1.8) * 0.5 + 0.5);
+          const mid = Math.max(0, Math.sin(t * 2.7 + 1.1) * 0.4 + 0.45);
+          const treble = Math.max(0, Math.sin(t * 4.1 + 2.3) * 0.35 + 0.35);
+          const power = (bass + mid + treble) / 3;
+          api.setAudio?.(SAMPLE_TRACK.seed, power, bass, treble, mid);
+        }
+        const st = api.state?.();
+        if (st?.error) {
+          stateBadge.innerHTML = `<span class="status-err">Error: ${st.error}</span>`;
+        } else if (st?.ready === revision && revision > 0) {
+          stateBadge.innerHTML = `<span class="status-ok">Ready (rev ${st.ready})</span>`;
+        }
+      }
+    }, 33);
+
+    loadExample(exampleSelect.value);
+  </script>
+</body>
+</html>
