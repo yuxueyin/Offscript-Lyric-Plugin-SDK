@@ -71,7 +71,7 @@
 | `author` | `string` | 是 | 作者名，1~32 字符。 |
 | `description` | `string` | 否 | 简短介绍，最多 200 字符。 |
 | `entry` | `string` | 否 | 渲染入口 HTML 相对路径，默认 `"index.html"`。禁止包含 `..` 或以 `/` 开头。 |
-| `preview` | `string` | 否 | 宫格静态预览图相对路径（如 `"preview.jpg"` 或 `"preview.png"`），建议 16:9、≤ 512 KB。 |
+| `preview` | `string` | 否 | 宫格静态预览图相对路径（如 `"preview.jpg"` 或 `"preview.png"`），建议 16:9 比例。 |
 | `capabilities` | `object` | 否 | 声明插件需要宿主提供的能力，见下表。 |
 | `settings` | `array` | 否 | 声明式可调参数列表，最多 24 项，见下表。 |
 

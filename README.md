@@ -58,7 +58,7 @@ my-style.zip
 
 ### 4. 导入 Offscript 测试或投稿
 - **本地测试**：在 Offscript → 沉浸式歌词 → 歌词动画 → 自定义样式 →「导入本地样式包（ZIP）」，导入后双击宫格即可实时预览与调参。
-- **发布分享**：确认符合 [打包与投稿规范](docs/packaging-and-publish.md) 后，在 Offscript 社区广场上传 `.zip` 与预览图，通过自动安全扫描与审核后即可上架。
+- **发布分享**：确认符合 [打包与投稿规范](docs/packaging-and-publish.md) 后，在 Offscript 社区广场上传 `.zip` 与预览图，通过自动安全扫描后即直接上架。
 
 ---
 
