@@ -1,0 +1,125 @@
+:root {
+  color-scheme: dark;
+  background: transparent;
+  font-family: system-ui, sans-serif;
+  --accent: #ffcf89;
+  --rail: var(--accent);
+  --ink: #fff3df;
+  --shade: #0c0e17;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+
+#stage {
+  width: 100%;
+  height: 100%;
+  padding: 0 clamp(14px, 7.5vw, 92px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(8px, 4.2vh, 30px);
+  text-align: center;
+  isolation: isolate;
+  visibility: hidden;
+}
+
+#stage.has-lyrics { visibility: visible; }
+#stage.hide-neighbors .neighbor { visibility: hidden; }
+#stage.spectral { --rail: #83e8ec; }
+
+.neighbor {
+  color: #e4e5ef;
+  opacity: .58;
+  font-size: clamp(11px, 3.1vw, 18px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: 0 1px 4px #0c0e17, 0 0 12px #0c0e17;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#previous { align-self: end; }
+#next { align-self: start; }
+
+.focus { position: relative; min-width: 0; }
+.focus::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -36px -8% -30px;
+  background: radial-gradient(ellipse closest-side, rgba(12, 14, 23, .66), transparent);
+  pointer-events: none;
+}
+
+#current {
+  perspective: 420px;
+  font-size: clamp(19px, 8.3vw, 56px);
+  font-weight: 800;
+  line-height: 1.32;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  text-shadow: 0 2px 5px var(--shade), 0 0 14px var(--shade);
+}
+
+.glyph {
+  position: relative;
+  display: inline-block;
+  max-inline-size: 100%;
+  color: #c3bdc0;
+  transform-origin: 50% 66%;
+  text-shadow: 0 2px 5px var(--shade), 0 0 12px var(--shade);
+}
+
+.glyph[data-phase="sung"] { color: var(--ink); }
+.glyph[data-phase="singing"] {
+  color: var(--ink);
+  z-index: 1;
+  transform: translate3d(0, var(--lift, 0px), var(--z, 0px))
+             rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  text-shadow: 0 var(--edge, 0px) var(--edge, 0px) #b9784b,
+               0 calc(var(--edge, 0px) * 2) 1px #563e48,
+               0 calc(var(--edge, 0px) * 3) 2px #251e31,
+               0 5px 14px var(--shade);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  color: var(--accent);
+  text-shadow: none;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(0 calc(100% - var(--fill, 0%)) 0 0);
+}
+.glyph[data-phase="singing"] .face { visibility: visible; }
+.glyph:dir(rtl) .face { clip-path: inset(0 0 0 calc(100% - var(--fill, 0%))); }
+
+.track {
+  position: relative;
+  width: min(52%, 240px);
+  height: 1px;
+  margin: clamp(8px, 4vh, 20px) auto 0;
+  border-left: 3px solid var(--rail);
+  border-right: 3px solid var(--rail);
+  background: rgba(255, 245, 227, .23);
+}
+.track::before, .track::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 5px;
+  background: var(--rail);
+  opacity: .75;
+}
+.track::before { left: -3px; }
+.track::after { right: -3px; }
+.signal {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--rail-progress, 0));
+  background: var(--rail);
+  box-shadow: 0 0 6px var(--rail);
+}
