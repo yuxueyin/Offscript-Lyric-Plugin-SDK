@@ -1,0 +1,44 @@
+{
+  "apiVersion": 1,
+  "id": "sdk-shangyang",
+  "name": "商鞅",
+  "version": "1.0.0",
+  "author": "yuxueyin",
+  "description": "以商籁的段落编排为参考：衬线字体、版式镜头与逐字套色。",
+  "entry": "index.html",
+  "capabilities": {
+    "audioSpectrum": false,
+    "albumCover": false,
+    "transparentBackdrop": false,
+    "inlineSubtitles": true
+  },
+  "settings": [
+    {
+      "key": "paper",
+      "type": "color",
+      "label": "纸面色",
+      "default": "#F1E9D2"
+    },
+    {
+      "key": "accent",
+      "type": "color",
+      "label": "套印色",
+      "default": "#BA3828"
+    },
+    {
+      "key": "motion",
+      "type": "toggle",
+      "label": "镜头入场",
+      "default": false
+    },
+    {
+      "key": "amplitude",
+      "type": "slider",
+      "label": "位移幅度",
+      "min": 0,
+      "max": 100,
+      "default": 65,
+      "unit": "%"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "apiVersion": 1,
+  "id": "sdk-lumiere",
+  "name": "绘光",
+  "version": "1.0.0",
+  "author": "yuxueyin",
+  "description": "用逐字坐标投射双色光束，可选时间轴余光和低频响应。",
+  "entry": "index.html",
+  "capabilities": {
+    "audioSpectrum": true,
+    "albumCover": false,
+    "transparentBackdrop": false,
+    "inlineSubtitles": true
+  },
+  "settings": [
+    {
+      "key": "ink",
+      "type": "color",
+      "label": "歌词高亮色",
+      "default": "#FFF1D6"
+    },
+    {
+      "key": "beam",
+      "type": "color",
+      "label": "主光色",
+      "default": "#EFB475"
+    },
+    {
+      "key": "spill",
+      "type": "color",
+      "label": "辅助光色",
+      "default": "#7EBCCC"
+    },
+    {
+      "key": "intensity",
+      "type": "slider",
+      "label": "光束强度",
+      "min": 0,
+      "max": 100,
+      "default": 68,
+      "unit": "%"
+    },
+    {
+      "key": "trails",
+      "type": "toggle",
+      "label": "余光拖尾",
+      "default": false
+    },
+    {
+      "key": "spectrum",
+      "type": "toggle",
+      "label": "低频增亮",
+      "default": false
+    }
+  ]
+}

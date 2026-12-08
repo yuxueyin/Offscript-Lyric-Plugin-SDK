@@ -1,0 +1,74 @@
+{
+  "apiVersion": 1,
+  "id": "sdk-machi",
+  "name": "町景",
+  "version": "1.0.0",
+  "author": "yuxueyin",
+  "description": "单消失点街景：在便利店、车站、九龙三种街景的招牌上逐字点亮歌词。",
+  "entry": "index.html",
+  "capabilities": {
+    "audioSpectrum": true,
+    "albumCover": false,
+    "transparentBackdrop": false,
+    "inlineSubtitles": true
+  },
+  "settings": [
+    {
+      "key": "scene",
+      "type": "choice",
+      "label": "街景",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "按曲目选择"
+        },
+        {
+          "value": "konbini",
+          "label": "便利店"
+        },
+        {
+          "value": "station",
+          "label": "车站"
+        },
+        {
+          "value": "kowloon",
+          "label": "九龙"
+        }
+      ]
+    },
+    {
+      "key": "sign",
+      "type": "color",
+      "label": "招牌色",
+      "default": "#9EFBE2"
+    },
+    {
+      "key": "trim",
+      "type": "color",
+      "label": "檐线色",
+      "default": "#FFAB72"
+    },
+    {
+      "key": "motion",
+      "type": "toggle",
+      "label": "场景运镜",
+      "default": false
+    },
+    {
+      "key": "motionAmount",
+      "type": "slider",
+      "label": "运镜幅度",
+      "min": 0,
+      "max": 100,
+      "default": 55,
+      "unit": "%"
+    },
+    {
+      "key": "pulse",
+      "type": "toggle",
+      "label": "低频招牌辉光",
+      "default": false
+    }
+  ]
+}
