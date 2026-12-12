@@ -1,0 +1,53 @@
+{
+  "fadeOnExpand": true,
+  "layers": [
+    {
+      "id": "primary",
+      "anchor": "mid-left",
+      "depth": "back",
+      "mirror": "symmetric",
+      "drawMode": "fill",
+      "widthH": 0.86,
+      "heightH": 0.25,
+      "offsetXH": 0.09,
+      "offsetYH": -0.08,
+      "scaleBind": "settings.size / 100",
+      "rotateBind": "30 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0)",
+      "offsetXBind": "-0.43 * (1 + cos((30 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0)) * 0.01745329)) * settings.size / 100",
+      "offsetYBind": "-(0.125 + 0.43 * sin((30 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0)) * 0.01745329)) * settings.size / 100",
+      "path": "M 1 0.5 C 0.8 0.04 0.52 0.26 0.05 0.02 Q -0.02 -0.02 0.01 0.14 C 0.15 1.14 0.65 1.22 1 0.5 Z"
+    },
+    {
+      "id": "middle",
+      "anchor": "mid-left",
+      "depth": "back",
+      "mirror": "symmetric",
+      "drawMode": "fill",
+      "widthH": 0.71,
+      "heightH": 0.23,
+      "offsetXH": 0.09,
+      "offsetYH": 0.0,
+      "scaleBind": "settings.size / 100",
+      "rotateBind": "5 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.28)",
+      "offsetXBind": "-0.355 * (1 + cos((5 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.28)) * 0.01745329)) * settings.size / 100",
+      "offsetYBind": "-(0.115 + 0.355 * sin((5 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.28)) * 0.01745329)) * settings.size / 100",
+      "path": "M 1 0.5 C 0.8 0.04 0.52 0.26 0.05 0.02 Q -0.02 -0.02 0.01 0.14 C 0.15 1.14 0.65 1.22 1 0.5 Z"
+    },
+    {
+      "id": "lower",
+      "anchor": "mid-left",
+      "depth": "back",
+      "mirror": "symmetric",
+      "drawMode": "fill",
+      "widthH": 0.53,
+      "heightH": 0.2,
+      "offsetXH": 0.09,
+      "offsetYH": 0.08,
+      "scaleBind": "settings.size / 100",
+      "rotateBind": "-22 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.56)",
+      "offsetXBind": "-0.265 * (1 + cos((-22 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.56)) * 0.01745329)) * settings.size / 100",
+      "offsetYBind": "-(0.1 + 0.265 * sin((-22 + settings.amplitude * sin(time * settings.speed * 0.06283185 - 0.56)) * 0.01745329)) * settings.size / 100",
+      "path": "M 1 0.5 C 0.8 0.04 0.52 0.26 0.05 0.02 Q -0.02 -0.02 0.01 0.14 C 0.15 1.14 0.65 1.22 1 0.5 Z"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "apiVersion": 1,
+  "type": "fluid_cloud_decoration",
+  "id": "offscript-wings",
+  "name": "灵羽",
+  "version": "1.0.0",
+  "author": "Offscript",
+  "description": "胶囊两侧的三片飞羽依次扇动，展开卡片时淡出。",
+  "scene": "scene.json",
+  "capabilities": {
+    "mirror": true,
+    "animated": true
+  },
+  "settings": [
+    {
+      "key": "size",
+      "type": "slider",
+      "label": "羽翼大小",
+      "min": 65,
+      "max": 120,
+      "default": 100,
+      "unit": "%"
+    },
+    {
+      "key": "speed",
+      "type": "slider",
+      "label": "扇动速度",
+      "min": 40,
+      "max": 200,
+      "default": 100,
+      "unit": "%"
+    },
+    {
+      "key": "amplitude",
+      "type": "slider",
+      "label": "扇动幅度",
+      "min": 5,
+      "max": 28,
+      "default": 20,
+      "unit": "°"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # 绘光：让光束追着当前唱词移动
 
-[示例文件](../../examples/lumiere/) · [运行时协议](../runtime-api.md) · [另外两种效果](../../README.md#效果示例与教程)
+[示例文件](../../examples/lumiere/) · [运行时协议](../runtime-api.md) · [另外两种效果](../immersive-lyrics.md#效果示例与教程)
 
 设计参考 Offscript 内置「绘光」把歌词与舞台灯光结合的方向。这个 SDK 示例用 Canvas 2D 绘制透明双色光锥、地面和歌词边缘辉光。它不加载灯具贴图，也不依赖外部图片。核心在 [main.js](../../examples/lumiere/main.js)，逐字坐标、时间插值和生命周期在 [stage.js](../../examples/lumiere/stage.js)。
 

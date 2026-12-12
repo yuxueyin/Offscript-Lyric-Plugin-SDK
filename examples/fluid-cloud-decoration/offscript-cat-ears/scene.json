@@ -1,0 +1,20 @@
+{
+  "fadeOnExpand": true,
+  "layers": [
+    {
+      "id": "ears",
+      "anchor": "top-left",
+      "depth": "back",
+      "mirror": "$settings.side",
+      "drawMode": "fill",
+      "widthH": 0.66,
+      "heightH": 0.62,
+      "offsetXH": 0.08,
+      "offsetYH": 0.24,
+      "offsetYBind": "-0.62 * settings.size / 100",
+      "scaleBind": "settings.size / 100",
+      "rotateBind": "settings.twitch ? sin(time * 12) * 8 * max(0, sin(time * 2)) : 0",
+      "path": "M 0.06 1 Q 0.01 0.55 0.08 0.11 Q 0.1 -0.04 0.23 0.03 Q 0.66 0.25 1 0.74 L 0.94 1 Z M 0.25 0.67 L 0.63 0.54 Q 0.48 0.36 0.28 0.26 Q 0.23 0.42 0.25 0.67 Z"
+    }
+  ]
+}

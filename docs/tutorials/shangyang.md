@@ -1,6 +1,6 @@
 # 商鞅：让歌词像海报一样换版
 
-[示例文件](../../examples/shangyang/) · [运行时协议](../runtime-api.md) · [另外两种效果](../../README.md#效果示例与教程)
+[示例文件](../../examples/shangyang/) · [运行时协议](../runtime-api.md) · [另外两种效果](../immersive-lyrics.md#效果示例与教程)
 
 商鞅是 SDK 示例的显示名。设计参考 Offscript 内置「商籁」：先从歌词时间轴编排段落和镜头，再按当前播放位置渲染版式。内置版有更多镜头、段落判定和后处理；这个示例从三套可读的 Canvas 2D 版式出发，代码集中在 `examples/shangyang/main.js`。
 

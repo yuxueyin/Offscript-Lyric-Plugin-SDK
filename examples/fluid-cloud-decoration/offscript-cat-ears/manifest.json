@@ -1,0 +1,39 @@
+{
+  "apiVersion": 1,
+  "type": "fluid_cloud_decoration",
+  "id": "offscript-cat-ears",
+  "name": "猫耳",
+  "version": "1.0.0",
+  "author": "Offscript",
+  "description": "一对镂空猫耳，跟随胶囊宽度移动。展开卡片时淡出。",
+  "scene": "scene.json",
+  "capabilities": { "mirror": true, "animated": true },
+  "settings": [
+    {
+      "key": "size",
+      "type": "slider",
+      "label": "猫耳大小",
+      "min": 70,
+      "max": 125,
+      "default": 100,
+      "unit": "%"
+    },
+    {
+      "key": "side",
+      "type": "choice",
+      "label": "显示位置",
+      "default": "symmetric",
+      "options": [
+        { "value": "symmetric", "label": "左右对称" },
+        { "value": "single", "label": "仅左侧" }
+      ]
+    },
+    {
+      "key": "twitch",
+      "type": "toggle",
+      "label": "抖耳",
+      "summary": "猫耳会间歇地轻轻摆动",
+      "default": false
+    }
+  ]
+}
